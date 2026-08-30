@@ -1,0 +1,43 @@
+{
+  "Wa": 16,
+  "Wb": 16,
+  "S": 3,
+  "N": 32,
+  "slices": 62,
+  "objval": 62.0,
+  "chain_slices": 28,
+  "extra_slices": 34,
+  "lut_sites": 248,
+  "carry4": 28,
+  "mipgap": 0.03225806451612903,
+  "status": 9,
+  "runtime_s": 900.1005375385284,
+  "module": "sf_mult_16x16",
+  "verilog": "rtl/sf\\sf_mult_16x16.v",
+  "verified": true,
+  "verify_info": [
+    "random",
+    20036
+  ],
+  "netlist_sites": 248,
+  "netlist_carry4": 28,
+  "objective": "slice",
+  "packed_slices": 62,
+  "rloc": true,
+  "tile_hist": {
+    "R1x1": 2,
+    "R2x1": 1,
+    "R2x3": 1,
+    "R3x2": 1,
+    "R3x3": 19,
+    "C0o2g": 3,
+    "C0o5g": 1,
+    "C1o2g": 8,
+    "C2o1g": 29,
+    "C3o0g": 1,
+    "chain11": 2,
+    "chain19": 1,
+    "chain23": 1,
+    "chain27": 1
+  }
+}

@@ -1,0 +1,174 @@
+{
+  "Wa": 4,
+  "Wb": 4,
+  "S": 3,
+  "N": 8,
+  "chain_mode": "dense",
+  "slices": 3,
+  "objval": 3.0012,
+  "chain_slices": 2,
+  "extra_slices": 1,
+  "lut_sites": 12,
+  "carry4": 2,
+  "mipgap": 0.0,
+  "status": 2,
+  "runtime_s": 0.5731134414672852,
+  "module": "sfd_mult_4x4",
+  "verilog": "C:\\Users\\75416\\Desktop\\SliceForge\\sliceforge\\rtl\\sfd\\sfd_mult_4x4.v",
+  "verified": true,
+  "verify_info": [
+    "exhaustive",
+    256
+  ],
+  "netlist_sites": 12,
+  "netlist_carry4": 2,
+  "objective": "slice",
+  "packed_slices": 3,
+  "rloc": true,
+  "max_chain": null,
+  "plan": {
+    "tiles": [
+      [
+        "R3x2",
+        3,
+        2,
+        0,
+        0
+      ],
+      [
+        "R3x2",
+        3,
+        2,
+        0,
+        2
+      ]
+    ],
+    "raw": [
+      [
+        3,
+        0
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        3
+      ]
+    ],
+    "comps": [],
+    "chains": [
+      [
+        0,
+        2,
+        5
+      ]
+    ],
+    "absorb": {
+      "0,2": 2,
+      "0,3": 2,
+      "0,4": 2,
+      "0,5": 1,
+      "0,6": 1
+    },
+    "absorb_oip": {
+      "0,3": 1,
+      "0,4": 1,
+      "0,5": 1,
+      "0,6": 1
+    },
+    "G": [
+      [
+        1,
+        1,
+        2,
+        2,
+        2,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    "O": [
+      [
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "tile_hist": {
+    "R3x2": 2,
+    "chain5": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "20": {
+    "slices": 72,
+    "packed_slices": 72,
+    "netlist_sites": 285,
+    "netlist_carry4": 51,
+    "verified": true,
+    "mipgap": 0.02738022581619906,
+    "runtime_s": 5400.033603668213,
+    "S": 3
+  }
+}

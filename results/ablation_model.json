@@ -1,0 +1,22 @@
+{
+  "20": {
+    "slices": 72,
+    "packed_slices": 72,
+    "netlist_sites": 285,
+    "netlist_carry4": 51,
+    "verified": true,
+    "mipgap": 0.016399061202299028,
+    "runtime_s": 5400.371563434601,
+    "objval": 285.00719999999995
+  },
+  "24": {
+    "slices": 104,
+    "packed_slices": 104,
+    "netlist_sites": 416,
+    "netlist_carry4": 83,
+    "verified": true,
+    "mipgap": 0.018307202106505244,
+    "runtime_s": 5400.146151781082,
+    "objval": 416.0104
+  }
+}

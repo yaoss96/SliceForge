@@ -1,0 +1,26 @@
+{
+  "8": {
+    "slices": 14,
+    "netlist_sites": 55,
+    "netlist_carry4": 7,
+    "verified": true,
+    "mipgap": 0.026403912748563043,
+    "runtime_s": 300.0122709274292
+  },
+  "12": {
+    "slices": 33,
+    "netlist_sites": 132,
+    "netlist_carry4": 14,
+    "verified": true,
+    "mipgap": 0.0364156932917693,
+    "runtime_s": 600.0543787479401
+  },
+  "16": {
+    "slices": 62,
+    "netlist_sites": 248,
+    "netlist_carry4": 28,
+    "verified": true,
+    "mipgap": 0.042173015765374376,
+    "runtime_s": 1800.0837182998657
+  }
+}
