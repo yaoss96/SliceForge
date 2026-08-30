@@ -1,0 +1,30 @@
+[
+  {
+    "top": "top",
+    "part": "xc7vx330tffg1157-3",
+    "period_ns": 12.0,
+    "run_idx": 0,
+    "lut": 238,
+    "lut_cells": 676,
+    "carry4": 66,
+    "ff": 64,
+    "muxf": 0,
+    "slice_all": 88,
+    "slice_logic": 71,
+    "wns_ns": 5.582,
+    "fmax_mhz": 164.39256945586058,
+    "logic_levels": 16,
+    "nets": 3275,
+    "bbox_slices": 130,
+    "fmax_relaxed_mhz": 155.8117793705204,
+    "fmax_tight_mhz": 164.39256945586058,
+    "tight_period_ns": 6.42,
+    "slice_logic_tight": 72,
+    "method": "sm",
+    "W": 16,
+    "chain": 1,
+    "impl_s": 279.5808618068695,
+    "module": "sm_mult_16",
+    "runs": 1
+  }
+]

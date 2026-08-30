@@ -1,0 +1,38 @@
+{
+  "20": {
+    "slices": 72,
+    "packed_slices": 72,
+    "netlist_sites": 287,
+    "netlist_carry4": 52,
+    "verified": true,
+    "mipgap": 0.028952086844391833,
+    "runtime_s": 900.0500359535217
+  },
+  "24": {
+    "slices": 105,
+    "packed_slices": 105,
+    "netlist_sites": 418,
+    "netlist_carry4": 83,
+    "verified": true,
+    "mipgap": 0.027808547578009612,
+    "runtime_s": 1200.0926358699799
+  },
+  "28": {
+    "slices": 143,
+    "packed_slices": 143,
+    "netlist_sites": 572,
+    "netlist_carry4": 104,
+    "verified": true,
+    "mipgap": 0.018454902953321833,
+    "runtime_s": 1500.0995411872864
+  },
+  "32": {
+    "slices": 190,
+    "packed_slices": 190,
+    "netlist_sites": 760,
+    "netlist_carry4": 128,
+    "verified": true,
+    "mipgap": 0.01845281744024938,
+    "runtime_s": 2100.073406457901
+  }
+}

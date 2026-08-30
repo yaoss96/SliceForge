@@ -1,0 +1,34 @@
+{
+  "4": {
+    "slices": 3,
+    "netlist_sites": 12,
+    "netlist_carry4": 2,
+    "verified": true,
+    "mipgap": 0.0,
+    "runtime_s": 0.5731134414672852
+  },
+  "8": {
+    "slices": 12,
+    "netlist_sites": 45,
+    "netlist_carry4": 7,
+    "verified": true,
+    "mipgap": 0.08635095172643592,
+    "runtime_s": 240.03916120529175
+  },
+  "12": {
+    "slices": 26,
+    "netlist_sites": 101,
+    "netlist_carry4": 19,
+    "verified": true,
+    "mipgap": 0.05372528363981688,
+    "runtime_s": 600.1022942066193
+  },
+  "16": {
+    "slices": 46,
+    "netlist_sites": 181,
+    "netlist_carry4": 31,
+    "verified": true,
+    "mipgap": 0.038839065498140986,
+    "runtime_s": 900.1052711009979
+  }
+}

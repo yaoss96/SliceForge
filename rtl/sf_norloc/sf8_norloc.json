@@ -1,0 +1,38 @@
+{
+  "Wa": 8,
+  "Wb": 8,
+  "S": 3,
+  "N": 16,
+  "slices": 14,
+  "objval": 14.0,
+  "chain_slices": 7,
+  "extra_slices": 7,
+  "lut_sites": 55,
+  "carry4": 7,
+  "mipgap": 0.0,
+  "status": 2,
+  "runtime_s": 4.482753038406372,
+  "module": "sf8_norloc",
+  "verilog": "rtl/sf_norloc\\sf8_norloc.v",
+  "verified": true,
+  "verify_info": [
+    "exhaustive",
+    65536
+  ],
+  "netlist_sites": 55,
+  "netlist_carry4": 7,
+  "objective": "slice",
+  "packed_slices": 14,
+  "rloc": false,
+  "tile_hist": {
+    "R1x2": 2,
+    "R2x1": 2,
+    "R2x3": 1,
+    "R3x3": 1,
+    "R4x1": 1,
+    "C1o2g": 1,
+    "C2o1g": 17,
+    "chain7": 1,
+    "chain13": 1
+  }
+}
