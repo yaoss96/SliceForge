@@ -58,7 +58,9 @@ def run_vivado(run_dir, top, srcs, period=6.0, part=DEFAULT_PART,
            '-log', os.path.join(run_dir, log_name),
            '-source', TCL, '-tclargs', run_dir, top, part, str(period),
            str(run_idx)] + list(srcs)
-    res = subprocess.run(cmd, cwd=run_dir, capture_output=True, text=True)
+    # Vivado dies after elaboration when it inherits a non-console stdin
+    res = subprocess.run(cmd, cwd=run_dir, stdin=subprocess.DEVNULL,
+                         capture_output=True, text=True, errors='replace')
     mpath = os.path.join(run_dir, 'metrics.json')
     if not os.path.exists(mpath):
         tail = (res.stdout or '')[-4000:]

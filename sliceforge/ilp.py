@@ -17,14 +17,16 @@ that the remaining combinational sites are packed into, four per slice.
 import time
 
 from .tiles import (RectTile, rect_tiles, comp_tiles, chain_sites,
-                    chain_slices, chain_budget, CHAIN_MAX_PER_COL)
+                    chain_slices, chain_budget, CHAIN_MAX_PER_COL, DEVICES)
 
 
-def chain_lengths(N, lmax=None):
+def chain_lengths(N, lmax=None, P=4, mode='dense'):
     """Candidate chain spans: every short chain, then slice-aligned ones.
 
     A chain over L columns needs L+1 LUT sites, so L = 3 (mod 4) fills its
     slices exactly; other lengths are still allowed but rarely pay off.
+    With eight sites per slice the fast tile, which spends one more site on
+    its carry-out, is also offered the spans that fill its last slice.
     """
     lmax = lmax or N
     ls = set(range(1, min(9, lmax + 1)))
@@ -32,13 +34,16 @@ def chain_lengths(N, lmax=None):
     while L <= lmax:
         ls.add(L)
         L += 4
+    if P != 4 and mode == 'fast':
+        ls.update(L for L in range(P - 2, lmax + 1, P))
     ls.update(l for l in (lmax, lmax - 1) if l >= 1)
     return sorted(ls)
 
 
 class SliceForgeModel(object):
     def __init__(self, Wa, Wb=None, S=3, tiles=None, comps=None,
-                 max_chain=None, allow_rect=True, chain_mode='dense'):
+                 max_chain=None, allow_rect=True, chain_mode='dense',
+                 device='7series'):
         self.Wa = Wa
         self.Wb = Wb if Wb is not None else Wa
         self.N = self.Wa + self.Wb
@@ -51,6 +56,8 @@ class SliceForgeModel(object):
         self.max_chain = max_chain or (self.N - 2)
         assert chain_mode in ('dense', 'fast')
         self.chain_mode = chain_mode
+        self.device = device
+        self.P = DEVICES[device]['P']        # LUT sites / carry stages per slice
 
     # ------------------------------------------------------------------ ILP
     def solve(self, time_limit=600, mip_gap=1e-4, threads=8, verbose=True,
@@ -103,7 +110,7 @@ class SliceForgeModel(object):
         # ---- (ii) compressors and carry chains --------------------------
         nc = m.addVars(len(self.comps), S, N, vtype=GRB.INTEGER, lb=0,
                        name='nc')
-        Ls = chain_lengths(N, self.max_chain)
+        Ls = chain_lengths(N, self.max_chain, self.P, self.chain_mode)
         # A chain absorbs at columns c..c+L-1 and closes at c+L; when its
         # carry-out still lands inside the result one more site spills it.
         chains = [(c, L) for L in Ls for c in range(N) if c + L <= N - 1]
@@ -176,7 +183,7 @@ class SliceForgeModel(object):
             return c + L + 1 <= N - 1
 
         chain_slice_expr = gp.quicksum(
-            z[q, s] * chain_slices(chains[q][1], mode, _exports(q))
+            z[q, s] * chain_slices(chains[q][1], mode, _exports(q), self.P)
             for q in range(len(chains)) for s in range(S))
         chain_site_expr = gp.quicksum(
             z[q, s] * chain_sites(chains[q][1], mode, _exports(q))
@@ -189,8 +196,9 @@ class SliceForgeModel(object):
                                     for k in range(len(self.comps))
                                     for s in range(S) for j in range(N)))
         # sites left over inside chain slices absorb combinational logic first
-        m.addConstr(4 * n_extra_slice >=
-                    comb_sites - (4 * n_chain_slice - chain_site_expr),
+        P = self.P
+        m.addConstr(P * n_extra_slice >=
+                    comb_sites - (P * n_chain_slice - chain_site_expr),
                     name='pack')
 
         if objective == 'lut':
@@ -264,6 +272,7 @@ class SliceForgeModel(object):
         return {
             'Wa': Wa, 'Wb': Wb, 'S': S, 'N': N,
             'chain_mode': self.chain_mode,
+            'device': self.device, 'P': self.P,
             'tiles': sol_tiles, 'raw': sol_raw,
             'comps': sol_comp, 'chains': sol_chain,
             'absorb': absorb, 'absorb_oip': absorb_oip,
@@ -276,7 +285,8 @@ class SliceForgeModel(object):
             'chain_slices': int(round(n_chain_slice.X)),
             'extra_slices': int(round(n_extra_slice.X)),
             'lut_sites': n_sites,
-            'carry4': sum(chain_slices(L, self.chain_mode, c + L + 1 <= N - 1)
+            'carry4': sum(chain_slices(L, self.chain_mode, c + L + 1 <= N - 1,
+                                       self.P)
                           for _, c, L in sol_chain),
             'mipgap': m.MIPGap,
             'status': m.Status,
