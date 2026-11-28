@@ -17,10 +17,11 @@ def _expand(tt, k, width):
     return out
 
 
-def emit_verilog(nl, path, module, loc=None, slices=None, uset='sf'):
+def emit_verilog(nl, path, module, loc=None, slices=None, uset='sf', P=4):
     """Structural Verilog; with `loc`/`slices` the modelled packing is written
     into the netlist as a relatively placed macro so the implementation tool
-    reproduces it instead of inventing its own."""
+    reproduces it instead of inventing its own.  P = 8 targets UltraScale+,
+    whose slices couple eight LUT sites to one CARRY8."""
     Wa, Wb, N = nl.Wa, nl.Wb, nl.N
     site_at = {}
     if slices:
@@ -39,8 +40,8 @@ def emit_verilog(nl, path, module, loc=None, slices=None, uset='sf'):
 
     L = []
     L.append('// SliceForge: ILP-based slice-granular multiplier')
-    L.append('// %d x %d, %d LUT sites, %d CARRY4'
-             % (Wa, Wb, nl.n_sites, nl.n_carry))
+    L.append('// %d x %d, %d LUT sites, %d CARRY%d'
+             % (Wa, Wb, nl.n_sites, nl.n_carry, P))
     L.append('module %s (' % module)
     L.append('  input  wire [%d:0] a,' % (Wa - 1))
     L.append('  input  wire [%d:0] b,' % (Wb - 1))
@@ -77,7 +78,7 @@ def emit_verilog(nl, path, module, loc=None, slices=None, uset='sf'):
 
     for ci, c in enumerate(nl.carries):
         sig_s, sig_d, outs, cos = [], [], [], []
-        for k in range(4):
+        for k in range(P):
             if k < len(c.stages):
                 site, di, sout, cout = c.stages[k]
                 sig_s.append(site.out6)
@@ -97,12 +98,21 @@ def emit_verilog(nl, path, module, loc=None, slices=None, uset='sf'):
                 sig_d.append(ZERO)
                 outs.append(pad_o)
                 cos.append(pad_c)
+        ci = c.ci if c.ci != ZERO else "1'b0"
+        if P == 8:
+            L.append('  %sCARRY8 #(.CARRY_TYPE("SINGLE_CY8")) %s ('
+                     % (rloc(c), c.name))
+            L.append('    .CO({%s}), .O({%s}),'
+                     % (','.join(reversed(cos)), ','.join(reversed(outs))))
+            L.append('    .CI(%s), .CI_TOP(1\'b0), .DI({%s}), .S({%s}));'
+                     % (ci, ','.join(reversed(sig_d)),
+                        ','.join(reversed(sig_s))))
+            continue
         L.append('  %sCARRY4 %s (' % (rloc(c), c.name))
         L.append('    .CO({%s}), .O({%s}),'
                  % (','.join(reversed(cos)), ','.join(reversed(outs))))
         L.append('    .CI(%s), .CYINIT(1\'b0), .DI({%s}), .S({%s}));'
-                 % (c.ci if c.ci != ZERO else "1'b0",
-                    ','.join(reversed(sig_d)),
+                 % (ci, ','.join(reversed(sig_d)),
                     ','.join(reversed(sig_s))))
 
     for j in range(N):

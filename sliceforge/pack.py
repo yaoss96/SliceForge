@@ -10,20 +10,21 @@ ILP counted is then what the device holds.
 
 
 class SliceGrid(object):
-    def __init__(self, height=8):
+    def __init__(self, height=8, P=4):
         self.height = height
+        self.P = P                # LUT sites per slice
         self.cols = []            # list of lists of Slice
 
     class Slice(object):
         __slots__ = ('x', 'y', 'sites', 'carry')
 
-        def __init__(self, x, y):
+        def __init__(self, x, y, P=4):
             self.x, self.y = x, y
-            self.sites = [None] * 4
+            self.sites = [None] * P
             self.carry = None
 
         def free_positions(self):
-            return [k for k in range(4) if self.sites[k] is None]
+            return [k for k in range(len(self.sites)) if self.sites[k] is None]
 
     def _column(self, need, want_new=False):
         """First column with `need` free rows at its top, else a new one."""
@@ -39,7 +40,7 @@ class SliceGrid(object):
         col = self.cols[ci]
         out = []
         for _ in range(n_slices):
-            s = SliceGrid.Slice(ci, len(col))
+            s = SliceGrid.Slice(ci, len(col), self.P)
             col.append(s)
             out.append(s)
         return out
@@ -48,9 +49,9 @@ class SliceGrid(object):
         return [s for col in self.cols for s in col]
 
 
-def pack(nl, height=8):
+def pack(nl, height=8, P=4):
     """Place chains first, then fill leftover sites, then open new slices."""
-    grid = SliceGrid(height)
+    grid = SliceGrid(height, P)
     chain_of = {}
     for c in nl.carries:
         for (site, _, _, _) in c.stages:
@@ -78,7 +79,7 @@ def pack(nl, height=8):
     for site in rest:
         if fi >= len(free):
             sl = grid.add_run(1)[0]
-            free += [(sl, k) for k in range(4)]
+            free += [(sl, k) for k in range(P)]
         sl, k = free[fi]
         sl.sites[k] = site
         fi += 1

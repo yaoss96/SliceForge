@@ -62,7 +62,7 @@ proc count_prims {pattern} {
 }
 
 set n_lutcell [count_prims "LUT*"]
-set n_carry   [count_prims "CARRY4*"]
+set n_carry   [expr {[count_prims "CARRY4*"] + [count_prims "CARRY8*"]}]
 set n_ff      [count_prims "FD*"]
 set n_mux     [count_prims "MUXF*"]
 
@@ -82,7 +82,7 @@ set n_lut [llength [lsort -unique $lut_sites]]
 # occupied slices = distinct SLICE sites hosting a placed leaf cell
 set sites_all {}
 set sites_logic {}
-foreach c [get_cells -hier -filter {REF_NAME =~ LUT* || REF_NAME =~ CARRY4* || REF_NAME =~ MUXF* || REF_NAME =~ FD*}] {
+foreach c [get_cells -hier -filter {REF_NAME =~ LUT* || REF_NAME =~ CARRY4* || REF_NAME =~ CARRY8* || REF_NAME =~ MUXF* || REF_NAME =~ FD*}] {
     set loc [get_property LOC $c]
     if {![string match "SLICE_*" $loc]} { continue }
     lappend sites_all $loc

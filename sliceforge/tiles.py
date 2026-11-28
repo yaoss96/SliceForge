@@ -238,8 +238,17 @@ def chain_sites(L, mode='dense', exports_carry=True):
     return L + 1 + (1 if (mode == 'fast' and exports_carry) else 0)
 
 
-def chain_slices(L, mode='dense', exports_carry=True):
-    return (chain_sites(L, mode, exports_carry) + 3) // 4
+def chain_slices(L, mode='dense', exports_carry=True, P=4):
+    """Slices a chain reserves: P carry stages (and LUT sites) per slice."""
+    return (chain_sites(L, mode, exports_carry) + P - 1) // P
+
+
+# Device profiles.  R1-R3 hold unchanged on UltraScale+; only the number of
+# LUT sites coupled to one carry primitive differs (CARRY8 instead of CARRY4).
+DEVICES = {
+    '7series': {'P': 4, 'carry': 'CARRY4'},
+    'usplus': {'P': 8, 'carry': 'CARRY8'},
+}
 
 
 def chain_span(L, mode='dense'):

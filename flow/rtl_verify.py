@@ -1,7 +1,8 @@
 """RTL-level verification of an emitted multiplier with Vivado's simulator.
 
 The Python netlist simulator checks the model; this checks the Verilog that
-was actually written, including the LUT INIT packing and the CARRY4 wiring.
+was actually written, including the LUT INIT packing and the CARRY4/CARRY8
+wiring.
 """
 
 import os
@@ -13,6 +14,10 @@ SF = os.path.dirname(HERE)
 XVLOG = os.environ.get('XVLOG', 'xvlog')
 XELAB = os.environ.get('XELAB', 'xelab')
 XSIM = os.environ.get('XSIM', 'xsim')
+# the unisim primitives need Vivado's glbl module; $XILINX_VIVADO is set by
+# Vivado's settings script
+GLBL = os.environ.get('GLBL', os.path.join(os.environ.get('XILINX_VIVADO', ''),
+                                           'data', 'verilog', 'src', 'glbl.v'))
 
 
 TB = """
@@ -67,13 +72,16 @@ def verify(src, module, Wa, Wb, nvec=200000, workdir=None):
                            NVEC=nvec))
 
     def run(cmd):
-        return subprocess.run(cmd, cwd=workdir, capture_output=True, text=True,
-                              shell=False)
+        return subprocess.run(cmd, cwd=workdir, stdin=subprocess.DEVNULL,
+                              capture_output=True, text=True,
+                              errors='replace', shell=False)
 
-    r1 = run([XVLOG, os.path.abspath(src), tb])
+    r1 = run([XVLOG, os.path.abspath(src), tb, GLBL])
     if r1.returncode != 0:
         return False, r1.stdout[-1500:]
-    r2 = run([XELAB, '-debug', 'off', '-L', 'unisims_ver', '-L', 'unisim',
+    # the emitted netlists carry no `timescale, the testbench does
+    r2 = run([XELAB, '-debug', 'off', '--timescale', '1ns/1ps',
+              '-L', 'unisims_ver', '-L', 'unisim',
               '--snapshot', 'tbsnap', 'tb', 'glbl'])
     if r2.returncode != 0:
         return False, r2.stdout[-1500:]

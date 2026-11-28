@@ -9,6 +9,7 @@ from .ilp import SliceForgeModel
 from .netlist import build
 from .emit import emit_verilog
 from .pack import pack
+from .tiles import DEVICES
 
 
 def verify(nl, Wa, Wb, samples=20000, seed=1):
@@ -37,10 +38,12 @@ def verify(nl, Wa, Wb, samples=20000, seed=1):
 def synthesize(Wa, Wb=None, S=3, time_limit=600, outdir='.', module=None,
                verbose=False, allow_rect=True, objective='slice', threads=8,
                rloc=True, chain_mode='dense', max_chain=None, warm=None,
-               mip_gap=1e-4):
+               mip_gap=1e-4, device='7series'):
     Wb = Wb or Wa
+    P = DEVICES[device]['P']
     mdl = SliceForgeModel(Wa, Wb, S=S, allow_rect=allow_rect,
-                          chain_mode=chain_mode, max_chain=max_chain)
+                          chain_mode=chain_mode, max_chain=max_chain,
+                          device=device)
     sol = mdl.solve(time_limit=time_limit, verbose=verbose,
                     objective=objective, threads=threads, warm=warm,
                     mip_gap=mip_gap)
@@ -48,16 +51,17 @@ def synthesize(Wa, Wb=None, S=3, time_limit=600, outdir='.', module=None,
     ok, info = verify(nl, Wa, Wb)
     module = module or ('sf_mult_%dx%d' % (Wa, Wb))
     os.makedirs(outdir, exist_ok=True)
-    loc, slices = pack(nl)
+    loc, slices = pack(nl, P=P)
     vpath = os.path.join(outdir, module + '.v')
     emit_verilog(nl, vpath, module, loc if rloc else None,
-                 slices if rloc else None, uset=module)
+                 slices if rloc else None, uset=module, P=P)
     rec = {k: v for k, v in sol.items()
            if k not in ('tiles', 'comps', 'chains', 'absorb', 'absorb_oip',
                         'raw', 'O', 'G')}
     rec.update({'module': module, 'verilog': vpath, 'verified': ok,
                 'verify_info': info, 'netlist_sites': nl.n_sites,
                 'netlist_carry4': nl.n_carry, 'objective': objective,
+                'device': device,
                 'packed_slices': len(slices), 'rloc': rloc,
                 'max_chain': max_chain,
                 'plan': {
@@ -100,6 +104,8 @@ def main():
     ap.add_argument('--no-rect', action='store_true')
     ap.add_argument('--no-rloc', action='store_true')
     ap.add_argument('--chain-mode', default='dense', choices=['dense','fast'])
+    ap.add_argument('--device', default='7series', choices=sorted(DEVICES))
+    ap.add_argument('--threads', type=int, default=8)
     ap.add_argument('--verbose', action='store_true')
     a = ap.parse_args()
     Wa = a.Wa or a.W
@@ -107,7 +113,8 @@ def main():
     rec, nl, _ = synthesize(Wa, Wb, S=a.S, time_limit=a.time_limit,
                             outdir=a.out, module=a.module, verbose=a.verbose,
                             allow_rect=not a.no_rect, objective=a.objective,
-                            rloc=not a.no_rloc, chain_mode=a.chain_mode)
+                            rloc=not a.no_rloc, chain_mode=a.chain_mode,
+                            device=a.device, threads=a.threads)
     print(json.dumps(rec, indent=2, default=str))
 
 

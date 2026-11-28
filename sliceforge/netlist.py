@@ -41,7 +41,8 @@ class Site(object):
 
 
 class Carry(object):
-    """One CARRY4: four stages, each fed by a site's O6 and a DI signal."""
+    """One carry primitive (CARRY4, or CARRY8 on UltraScale+): one stage per
+    LUT site of its slice, each fed by that site's O6 and a DI signal."""
 
     __slots__ = ('stages', 'ci', 'name', 'group')
 
@@ -189,6 +190,7 @@ class Builder(object):
         self.Wa, self.Wb, self.N, self.S = (sol['Wa'], sol['Wb'],
                                             sol['N'], sol['S'])
         self.mode = sol.get('chain_mode', 'dense')
+        self.P = sol.get('P', 4)
         self.nl = Netlist(self.Wa, self.Wb)
         # per-column pools
         self.oip = {j: [] for j in range(self.N)}
@@ -338,11 +340,12 @@ class Builder(object):
         nl = self.nl
         ci = ZERO
         cy = None
-        for base in range(0, len(sites), 4):
+        P = self.P
+        for base in range(0, len(sites), P):
             cy = Carry('cy_%d_%d_%d_%d' % (s, c, L, base))
             cy.group = 'cy_%d_%d_%d' % (s, c, L)
             cy.ci = ci
-            for (site, di, col) in sites[base:base + 4]:
+            for (site, di, col) in sites[base:base + P]:
                 sout = nl.new_signal('sum%d_%d' % (s, col))
                 cout = nl.new_signal('co%d_%d' % (s, col))
                 cy.stages.append((site, di, sout, cout))
